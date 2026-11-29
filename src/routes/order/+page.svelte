@@ -13,6 +13,7 @@
 
 <div class="bagel-bin">
   <Bagel
+    priority
     id={1}
     img="Ancient-Grain-Bagel.webp"
     name="Ancient Grain"
