@@ -63,8 +63,7 @@
   <h2>Rewards</h2>
 
   <p class="progress">
-    Bagels bought: {rewards.points}.
-    Free bagels available: {available}.
+    Bagels bought: {rewards.points}. Free bagels available: {available}.
     {#if next}
       Buy {next.bagels - rewards.points} more to unlock {next.free} free.
     {:else}
@@ -77,7 +76,10 @@
       <div class="tier" class:reached={rewards.points >= tier.bagels}>
         <div class="pic {tier.layout}">
           {#each { length: tier.free } as _}
-            <img src="/bagels/{tier.flavor}-Bagel.webp" alt="{tier.flavor} bagel" />
+            <img
+              src="/bagels/small/{tier.flavor}-Bagel.webp"
+              alt="{tier.flavor} bagel"
+            />
           {/each}
         </div>
         <p class="buy">Buy {tier.bagels}</p>
@@ -244,6 +246,6 @@
   }
 
   .stack img:only-child {
-  transform: none;
-}
+    transform: none;
+  }
 </style>
