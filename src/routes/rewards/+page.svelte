@@ -90,8 +90,7 @@
   <h2>Rewards</h2>
 
   <p class="progress">
-    Bagels bought: {rewards.points}.
-    Free bagels available: {available}.
+    Bagels bought: {rewards.points}. Free bagels available: {available}.
     {#if next}
       Buy {next.bagels - rewards.points} more to unlock {next.free} free.
     {:else}
@@ -284,6 +283,6 @@
   }
 
   .stack img:only-child {
-  transform: none;
-}
+    transform: none;
+  }
 </style>
