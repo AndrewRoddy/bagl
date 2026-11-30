@@ -35,10 +35,31 @@
   let navigating = $state(false);
   let loaded = $state(false);
 
+  let online = $state(true);
+  let loading = $state(true);
+
   onMount(() => {
     loadRewards();
     loadCart();
     loaded = true;
+
+    online = navigator.onLine;
+
+    const Online = () => (online = true);
+    const Offline = () => (online = false);
+    const done = () => (loading = false);
+
+    window.addEventListener('online', Online);
+    window.addEventListener('offline', Offline);
+
+    if (document.readyState === 'complete') done();
+    else window.addEventListener('load', done);
+
+    return () => {
+      window.removeEventListener('online', Online);
+      window.removeEventListener('offline', Offline);
+      window.removeEventListener('load', done);
+    };
   });
 
   function deleteItem(id: number) {
@@ -48,7 +69,7 @@
     const name = item.name;
     removeItem(id);
 
-    feedback = `Removed ${name} from yor cart.`;
+    feedback = `Removed ${name} from your cart.`;
     canUndo = true;
   }
 
@@ -86,7 +107,7 @@
     );
 
     if (!confirmed) {
-      feedback = 'Order not placed. You can keep editig your cart.';
+      feedback = 'Order not placed. You can keep editing your cart.';
       return;
     }
 
@@ -108,7 +129,14 @@
   <title>Cart | Bagl</title>
 </svelte:head>
 
+{#if !online}
+  <div class="banner">You are offline. Showing saved data.</div>
+{:else if loading}
+  <div class="banner">Loading...</div>
+{/if}
+
 <h1 class="page-header">My Cart</h1>
+
 
 {#if page.url.searchParams.get('reason') === 'empty-cart'}
   <p class="cart-notice" role="status">
@@ -220,6 +248,19 @@
 </div>
 
 <style>
+  .banner {
+    font-size: 1.4rem;
+    border-radius: 0.25em;
+    padding-left: 0.75em;
+    padding: 8px;
+    margin: 0 0 0 1.5rem;
+    min-width: 200px;
+    width: fit-content;
+    background: var(--bg-deep);
+    color: var(--text-muted);
+    border: 1px solid var(--accent);
+  }
+
   .cart-notice {
     padding: 1em;
     margin-left: 1.25em;
