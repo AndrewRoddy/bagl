@@ -11,10 +11,31 @@
 
   let name = $state('');
 
+  let online = $state(true);
+  let loading = $state(true);
+
   // load the saved name and points once the page is in the browser
   onMount(() => {
     loadRewards();
     name = rewards.name;
+
+    online = navigator.onLine;
+
+    const Online = () => (online = true);
+    const Offline = () => (online = false);
+    const done = () => (loading = false);
+
+    window.addEventListener('online', Online);
+    window.addEventListener('offline', Offline);
+
+    if (document.readyState === 'complete') done();
+    else window.addEventListener('load', done);
+
+    return () => {
+      window.removeEventListener('online', Online);
+      window.removeEventListener('offline', Offline);
+      window.removeEventListener('load', done);
+    };
   });
 
   // input sanitation
@@ -38,6 +59,12 @@
 <svelte:head>
   <title>Rewards | Bagl</title>
 </svelte:head>
+
+{#if !online}
+  <div class="banner">You are offline. Showing saved data.</div>
+{:else if loading}
+  <div class="banner">Loading...</div>
+{/if}
 
 <div class="motto">
   <h1>Eat bagels. Earn rewards. Get free dough.</h1>
@@ -75,11 +102,8 @@
     {#each tiers as tier (tier.bagels)}
       <div class="tier" class:reached={rewards.points >= tier.bagels}>
         <div class="pic {tier.layout}">
-          {#each { length: tier.free } as _}
-            <img
-              src="/bagels/small/{tier.flavor}-Bagel.webp"
-              alt="{tier.flavor} bagel"
-            />
+          {#each Array.from({ length: tier.free }, (_, i) => i) as i (i)}
+            <img src="/bagels/{tier.flavor}-Bagel.webp" alt="{tier.flavor} bagel" />
           {/each}
         </div>
         <p class="buy">Buy {tier.bagels}</p>
@@ -90,6 +114,19 @@
 </div>
 
 <style>
+  .banner {
+    font-size: 1.4rem;
+    border-radius: 0.25em;
+    padding-left: 0.75em;
+    padding: 8px;
+    margin: 0 0 0 1.5rem;
+    min-width: 200px;
+    width: fit-content;
+    background: var(--bg-deep);
+    color: var(--text-muted);
+    border: 1px solid var(--accent);
+  }
+
   .motto {
     font-family: 'Times New Roman';
     font-size: 2em;

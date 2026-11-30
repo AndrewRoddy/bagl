@@ -10,8 +10,11 @@
     total?: number;
   }>();
 
+  let ready = $state(false);
+
   onMount(() => {
     loadCart();
+    ready = true;
   });
 </script>
 
@@ -31,7 +34,7 @@
       hoverColor="var(--accent-hover)"
     />
     <div class="price">
-      ${total.toFixed(2)}
+      {ready ? `$${total.toFixed(2)}` : '$--.--'}
     </div>
   </a>
 </div>

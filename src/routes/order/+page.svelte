@@ -1,5 +1,29 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Bagel from '../../lib/components/Bagel.svelte';
+
+  let online = $state(true);
+  let loading = $state(true);
+
+  onMount(() => {
+    online = navigator.onLine;
+
+    const Online = () => (online = true);
+    const Offline = () => (online = false);
+    const done = () => (loading = false);
+
+    window.addEventListener('online', Online);
+    window.addEventListener('offline', Offline);
+
+    if (document.readyState === 'complete') done();
+    else window.addEventListener('load', done);
+
+    return () => {
+      window.removeEventListener('online', Online);
+      window.removeEventListener('offline', Offline);
+      window.removeEventListener('load', done);
+    };
+  });
 </script>
 
 <svelte:head>
@@ -7,6 +31,13 @@
 </svelte:head>
 
 <div class="page-header">
+
+  {#if !online}
+    <div class="banner">You are offline. Showing saved data.</div>
+  {:else if loading}
+    <div class="banner">Loading...</div>
+  {/if}
+
   <h1>Buy a Bagel</h1>
   <p>Click on any bagel to add it to your cart!</p>
 </div>
@@ -101,6 +132,18 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 40px;
+  }
+
+  .banner {
+    font-size: 1.4rem;
+    border-radius: 0.25em;
+    padding: 8px;
+    margin-bottom: 4px;
+    min-width: 200px;
+    width: fit-content;
+    background: var(--bg-deep);
+    color: var(--text-muted);
+    border: 1px solid var(--accent);
   }
 
   .page-header {
