@@ -13,7 +13,7 @@
   import { resolve } from '$app/paths';
   import { goto } from '$app/navigation';
   import { page } from '$app/state';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import {
     loadRewards,
     freeAvailable,
@@ -38,6 +38,22 @@
   let online = $state(true);
   let loading = $state(true);
 
+  async function waitForImages() {
+    await tick();
+    const pending = Array.from(document.images).filter((img) => !img.complete);
+    const allLoaded = Promise.all(
+      pending.map(
+        (img) => 
+          new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true });
+            img.addEventListener('error', resolve, { once: true });
+          })
+      )
+    );
+    await Promise.race([allLoaded, new Promise((r) => setTimeout(r, 10000))]);
+    loading = false;
+  }
+
   onMount(() => {
     loadRewards();
     loadCart();
@@ -52,8 +68,7 @@
     window.addEventListener('online', Online);
     window.addEventListener('offline', Offline);
 
-    if (document.readyState === 'complete') done();
-    else window.addEventListener('load', done);
+    waitForImages();
 
     return () => {
       window.removeEventListener('online', Online);
@@ -204,11 +219,13 @@
           </div>
         </li>
       {:else}
-        <li
-          style="color: var(--text-muted); padding: 0.75em;"
-        >
-          Your cart is empty.
-        </li>
+        {#if loaded}
+          <li
+            style="color: var(--text-muted); padding: 0.75em;"
+          >
+            {loaded ? 'Your cart is empty.' : 'Loading your cart...'}
+          </li>
+        {/if}
       {/each}
     </ul>
   </section>
@@ -220,9 +237,9 @@
     <h2 id="summary-title">Order Summary</h2>
     <p>
       Items Quantity:
-      {itemCount}
+      {loaded ? itemCount : '-'}
     </p>
-    <p>Subtotal: ${total.toFixed(2)}</p>
+    <p>Subtotal: {loaded ? `$${total.toFixed(2)}` : '-'}</p>
 
     {#if freeCount > 0}
       <label class="free-toggle">
